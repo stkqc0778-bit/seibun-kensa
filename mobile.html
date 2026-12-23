@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1e4fd8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="鋳造品質">
+<link rel="manifest" href="mobile.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>鋳造品質（閲覧用）</title>
+<style>
+:root { --blue:#1e4fd8; --ink:#1b2333; --mute:#5b6478; --line:#d9deea; --bg:#f3f5fa; --card:#fff; --link:#1e4fd8;
+  --ok:#e6f4ea; --okc:#17703a; --ng:#fde7e7; --ngc:#b42318; --att:#fff4d6; --attc:#8a5a00; --gray:#eceff5; --grayc:#4b5563;
+  --zo:#1e4fd8; --yo:#a24b00; --ch:#17703a; --chi:#5b3db3; }
+@media (prefers-color-scheme: dark) { :root { --ink:#e6e9f2; --mute:#9aa3b8; --line:#2f3850; --bg:#0f1420; --card:#171d2c; --link:#9db8ff;
+  --ok:#173a26; --okc:#86e0ac; --ng:#4a1f22; --ngc:#ff9d93; --att:#3d3217; --attc:#ffd27a; --gray:#23293a; --grayc:#c8cfdf;
+  --zo:#9db8ff; --yo:#ffb877; --ch:#86e0ac; --chi:#c4b2ff; } }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",Meiryo,sans-serif; font-size:16px; line-height:1.5; color:var(--ink); background:var(--bg); padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+header { position:sticky; top:0; z-index:5; background:var(--blue); color:#fff; padding:calc(8px + env(safe-area-inset-top)) 14px 10px; }
+.htop { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+h1 { font-size:18px; margin:0; }
+header button, header select, header input { font:inherit; font-size:16px; min-height:40px; border-radius:8px; border:1px solid rgba(255,255,255,.6); background:transparent; color:#fff; padding:4px 10px; }
+header select option { color:#1b2333; background:#fff; }
+header input { background:#fff; color:#1b2333; }
+.hrow { display:flex; gap:8px; margin-top:6px; flex-wrap:wrap; }
+#sync { font-size:12px; margin-top:4px; }
+main { padding:12px; max-width:720px; margin:0 auto; }
+.filters { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.filters button { font:inherit; font-size:14px; min-height:40px; padding:4px 14px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+.filters button[aria-pressed="true"] { background:var(--blue); border-color:var(--blue); color:#fff; }
+.filters input { flex:1 1 100%; font:inherit; min-height:44px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+.lot { font-size:16px; margin:18px 2px 6px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.lot:first-child { margin-top:4px; }
+.lot small { font-weight:normal; color:var(--mute); font-size:13px; }
+.list { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+.item { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:0; border-bottom:1px solid var(--line); padding:10px 12px; }
+.item:last-child { border-bottom:0; }
+details.item > summary { list-style:none; cursor:pointer; }
+details.item > summary::-webkit-details-marker { display:none; }
+.top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+.top b { overflow-wrap:anywhere; }
+.mute { color:var(--mute); font-size:13px; }
+.vals { display:flex; flex-wrap:wrap; gap:2px 14px; font-variant-numeric:tabular-nums; }
+.vals span { color:var(--mute); font-size:14px; } .vals b { color:var(--ink); font-size:16px; }
+.vals b.bad, .bad { color:var(--ngc); font-weight:bold; }
+.more { margin-top:6px; padding-top:6px; border-top:1px dashed var(--line); font-size:14px; }
+.b { display:inline-block; padding:1px 9px; border-radius:999px; font-size:13px; font-weight:bold; white-space:nowrap; }
+.b-OK { background:var(--ok); color:var(--okc); } .b-NG { background:var(--ng); color:var(--ngc); } .b-att { background:var(--att); color:var(--attc); } .b-x { background:var(--gray); color:var(--grayc); }
+.flags { display:flex; flex-wrap:wrap; gap:4px; margin:4px 0; }
+.mat { font-size:13px; padding:0 6px; border-radius:5px; background:var(--gray); color:var(--grayc); white-space:nowrap; } .mat.x { background:var(--att); color:var(--attc); }
+.ev { display:grid; grid-template-columns:52px 1fr; gap:10px; }
+.ev time { font-weight:bold; font-variant-numeric:tabular-nums; }
+.proc { font-size:13px; font-weight:bold; } .p-造型 { color:var(--zo); } .p-溶解 { color:var(--yo); } .p-注湯 { color:var(--ch); } .p-チル { color:var(--chi); } .p-異常 { color:var(--ngc); }
+.ev.alert { background:var(--ng); }
+.back { font:inherit; min-height:44px; border:0; background:none; color:var(--link); padding:0 4px; }
+a { color:var(--link); }
+.chart { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px; margin-bottom:10px; }
+.chart svg { width:100%; height:auto; display:block; } .chart text { font-size:12px; fill:var(--mute); }
+.empty { padding:24px 12px; color:var(--mute); text-align:center; }
+#banner { background:var(--att); color:var(--attc); padding:10px 12px; border-radius:8px; margin-bottom:10px; font-size:14px; }
+nav { position:fixed; left:0; right:0; bottom:0; z-index:5; display:flex; background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+nav button { flex:1; font:inherit; font-size:16px; min-height:56px; border:0; border-top:3px solid transparent; background:none; color:var(--mute); }
+nav button[aria-current="page"] { color:var(--link); font-weight:bold; border-top-color:var(--link); }
+:focus-visible { outline:3px solid #f0a000; outline-offset:-2px; }
+#gate { position:fixed; inset:0; z-index:20; background:var(--bg); display:flex; align-items:center; justify-content:center; padding:20px; }
+#gate form { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px; width:min(380px,100%); }
+#gate input { width:100%; font:inherit; min-height:48px; padding:8px 12px; border:1px solid var(--line); border-radius:8px; margin:8px 0 12px; background:var(--card); color:var(--ink); }
+#gate button { width:100%; font:inherit; min-height:48px; border:0; border-radius:8px; background:var(--blue); color:#fff; font-weight:bold; }
+</style>
+</head>
+<body>
+<header>
+  <div class="htop"><h1>鋳造品質（閲覧用）</h1><button id="reload" type="button">更新</button></div>
+  <div class="hrow">
+    <select id="period" aria-label="期間"><option value="7">直近7日</option><option value="14" selected>直近14日</option><option value="30">直近30日</option><option value="90">直近90日</option><option value="date">日付を指定</option></select>
+    <input type="date" id="date" aria-label="日付" hidden>
+  </div>
+  <div id="sync" role="status">接続中…</div>
+</header>
+<div id="gate" hidden><form id="gateForm">
+  <b>合言葉を入力</b>
+  <input id="passIn" type="password" autocomplete="current-password" aria-label="合言葉">
+  <button type="submit">開く</button>
+  <p id="gateMsg" class="bad" role="alert"></p>
+</form></div>
+<main>
+  <div id="banner" hidden></div>
+  <section id="s-hard" hidden>
+    <div class="filters"><input id="hq" type="search" placeholder="品番・品名で探す" aria-label="品番・品名で探す" autocomplete="off"><button type="button" id="hng" aria-pressed="false">NG・注意だけ</button></div>
+    <div id="hchart"></div><div id="hlist"></div>
+  </section>
+  <section id="s-comp" hidden>
+    <div class="filters" id="cf"><button type="button" data-k="" aria-pressed="true">すべて</button><button type="button" data-k="注湯" aria-pressed="false">注湯</button><button type="button" data-k="溶解" aria-pressed="false">溶解</button><button type="button" id="cng" aria-pressed="false">NG・注意だけ</button></div>
+    <div id="clist"></div>
+  </section>
+  <section id="s-change" hidden><div id="days"></div></section>
+  <section id="s-day" hidden><button class="back" id="back" type="button">← 日ごとの一覧へ</button><div id="day"></div></section>
+</main>
+<nav aria-label="シート"><button type="button" data-t="hard">硬度</button><button type="button" data-t="comp">成分</button><button type="button" data-t="change">変化点</button></nav>
+
+<script src="config.js"></script>
+<script>document.write('<script src="' + ((window.APP_CONFIG || {}).koudoMasterUrl || "../Koudo-kensa/master.js") + '"><\/script>');</script>
+<script>
+(function () {
+"use strict";
+// 閲覧だけのアプリ。DB への書き込みはしない（view・ping・list の読み取りだけを使う）
+const $ = s => document.querySelector(s), CFG = window.APP_CONFIG || {}, HM = window.HARDNESS_MASTER || {};
+const PASS_KEY = "comp-pass-v1", TAB_KEY = "mobile-tab-v1", DUP = "重複（参考）";
+const SPEC = { "FC200": [152, 223], "FC250": [174, 241], "HB167～212": [167, 212], "HRB 80～100": [80, 100], "HRB 85～100": [85, 100], "HRB 90～101": [90, 101], "HRB 90～103": [90, 103] };
+let pass = "", seq = 0, D = null, H = [], lots = [], kind = "", cng = false, hng = false;
+
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const lotOf = d => (d.getFullYear() % 100) * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const lotDate = l => new Date(2000 + Math.floor(l / 10000), Math.floor(l / 100) % 100 - 1, l % 100);
+const lotLabel = l => { const d = lotDate(l); return `${d.getMonth() + 1}/${d.getDate()}（${"日月火水木金土"[d.getDay()]}）`; };
+const num = v => { if (v == null || String(v).trim() === "") return null; const n = Number(String(v).replace(/[^\d.\-]/g, "")); return isFinite(n) ? n : null; };
+const fx = (v, d) => num(v) == null ? "" : num(v).toFixed(d);
+const norm = s => String(s == null ? "" : s).normalize("NFKC").toUpperCase().replace(/\s+/g, "");
+const has = (o, k) => o && Object.prototype.hasOwnProperty.call(o, k);
+const loose = s => norm(s).replace(/[^A-Z0-9]/g, "").replace(/^RD0+/, "RD");
+let looseIdx = null;
+function pkey(s) {   // 硬度日報と同じ正式品番に寄せる
+  const n = norm(s); if (!n) return "";
+  if (has(HM.official, n)) return n;
+  if (has(HM.alias, n)) return HM.alias[n];
+  if (!looseIdx) { looseIdx = {}; Object.keys(HM.official || {}).forEach(k => { looseIdx[loose(k)] = k; }); }
+  return looseIdx[loose(n)] || n;
+}
+const badge = j => j ? `<span class="b ${j === "OK" ? "b-OK" : j === "NG" ? "b-NG" : /注意/.test(j) ? "b-att" : "b-x"}">${esc(j)}</span>` : "";
+const mat = m => m ? `<span class="mat${m === "FC250" ? "" : " x"}">${esc(m)}</span>` : "";
+const byLot = (a, l) => (a || []).filter(r => r.lot === l);
+const isOut = j => j === "NG" || /注意/.test(j || "");
+
+// ---------- 時刻の並び（生産日は朝から翌朝まで） ----------
+let CUT = 390;
+const rawMin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
+const tkey = t => { const v = rawMin(t); return v == null ? 9999 : v < CUT ? v + 1440 : v; };
+function setCut(c) {
+  CUT = 390; if (!c.length) return;
+  const mx = Math.max(...c.map(r => Number(r.ch) || 0)), last = c.filter(r => Number(r.ch) === mx).map(r => rawMin(r.t)).filter(v => v != null);
+  if (last.length && Math.min(...last) < 720) CUT = Math.max(...last) + 1;
+}
+const tempNg = a => a.filter(r => r.j && r.j !== "○" && r.j !== "OK").length;
+function charges(c) {
+  const g = {}; c.forEach(r => { const k = (r.m || "") + "|" + r.ch; (g[k] = g[k] || []).push(r); });
+  return Object.keys(g).map(k => {
+    const rs = g[k].sort((a, b) => tkey(a.t) - tkey(b.t)), t = rs.map(r => num(r.temp)).filter(x => x != null), parts = {};
+    rs.forEach(r => { if (r.part) parts[r.part] = (parts[r.part] || 0) + 1; });
+    return { m: rs[0].m, tp: ((/(\d+)/.exec(rs[0].m || "") || [])[1] || "") + "-" + rs[0].ch, ch: rs[0].ch, mat: rs[0].mat, t1: rs[0].t, t2: rs[rs.length - 1].t,
+      lo: t.length ? Math.min(...t) : null, hi: t.length ? Math.max(...t) : null, spec: rs[0].spec, ng: tempNg(rs), n: rs.length, parts };
+  });
+}
+const partText = p => Object.keys(p).map(k => esc(k) + "×" + p[k]).join("、");
+const bad = (r, k) => String(r.ng || "").split(/\s+/).some(x => x === k + "低" || x === k + "高");
+const elVals = (r, ks) => `<div class="vals">${ks.filter(k => r.el[k] != null).map(k => `<span>${k} <b class="${bad(r, k) ? "bad" : ""}">${fx(r.el[k], ["S", "P", "Cr", "Sn"].includes(k) ? 3 : 2)}</b></span>`).join("")}</div>`;
+
+// ---------- 読み込み ----------
+async function hub(b) { const r = await fetch(CFG.syncUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(Object.assign({ pass }, b)) }); return r.json(); }
+async function hard(from, to) {
+  if (!CFG.koudoUrl) return { rows: [], note: "硬度の接続先が設定されていません" };
+  try {
+    const j = await (await fetch(CFG.koudoUrl + "?" + new URLSearchParams({ action: "list", from, to, pass }), { cache: "no-store" })).json();
+    return j.ok ? { rows: j.rows.filter(x => !x.deleted), note: "" } : { rows: [], note: "硬度を読めませんでした：" + (j.error || "") };
+  } catch (e) { return { rows: [], note: "硬度を読めませんでした。「更新」を押してください。" }; }
+}
+function range() {
+  const v = $("#period").value;
+  if (v === "date") { const [y, m, d] = $("#date").value.split("-").map(Number); const l = lotOf(new Date(y, m - 1, d)); return { from: l, to: l }; }
+  const d = new Date(); d.setDate(d.getDate() - Number(v)); return { from: lotOf(d), to: 999999 };
+}
+async function load() {
+  const my = ++seq, { from, to } = range();
+  $("#sync").textContent = "読み込み中…";
+  try {
+    const [v, h] = await Promise.all([hub({ action: "view", from, to }), hard(from, to)]);
+    if (my !== seq) return;
+    if (!v.ok) { if (/合言葉/.test(v.error || "")) { set(PASS_KEY, null); gate("合言葉が変わりました。新しい合言葉を入れてください"); return; } throw new Error(v.error); }
+    D = v; H = h.rows.map(x => Object.assign({}, x, { lot: Number(x.lot), key: pkey(x.part) }));
+    $("#banner").hidden = !h.note; $("#banner").textContent = h.note;
+    const s = new Set(H.map(x => x.lot)); ["zokei", "chuto", "yokai", "ijou", "chill", "comp"].forEach(k => (D[k] || []).forEach(r => s.add(r.lot)));
+    lots = [...s].sort((a, b) => b - a);
+    const st = v.status || {}, now = new Date();
+    $("#sync").textContent = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")} 時点　日報 ` + ["造型", "溶解", "注湯"].map(k => k + (st[k] && st[k].lot ? lotLabel(st[k].lot).replace(/（.*/, "") : "なし")).join("・") + " まで";
+    render();
+  } catch (e) { if (my === seq) $("#sync").textContent = "読み込めませんでした。電波を確認して「更新」を押してください" + (D ? "（前回の内容を表示中）" : ""); }
+}
+
+// ---------- 硬度 ----------
+function renderHard() {
+  const q = norm($("#hq").value), rows = H.filter(r => (!hng || isOut(r.judge)) && (!q || norm(r.part).includes(q) || norm(r.name).includes(q) || norm(r.key).includes(q)));
+  const ls = [...new Set(rows.map(r => r.lot))].sort((a, b) => b - a);
+  $("#hlist").innerHTML = ls.map(l => { const a = byLot(rows, l), n = a.filter(r => r.judge === "NG").length;
+    return `<h2 class="lot">${lotLabel(l)}<small>${a.length}品番${n ? `　<span class="bad">NG ${n}</span>` : ""}</small></h2><div class="list">` + a.map(r => `<details class="item"><summary>
+      <div class="top"><div><b>${esc(r.part)}</b> <span class="mute">${esc(r.name)}</span></div>${badge(r.judge)}</div>
+      <div class="vals"><span>平均 <b class="${r.judge === "NG" ? "bad" : ""}">${fx(r.avg, 1)}</b></span><span>① <b>${esc(r.m1)}</b></span><span>② <b>${esc(r.m2)}</b></span></div></summary>
+      <div class="more">規格 ${esc(r.spec)}${SPEC[r.spec] ? `（${SPEC[r.spec][0]}〜${SPEC[r.spec][1]}）` : ""}${r.action ? `<br>処置：${esc(r.action)}` : ""}<br><a href="view.html?part=${encodeURIComponent(r.key)}&amp;period=90">この品番の履歴（PC用の画面）</a></div></details>`).join("") + "</div>"; }).join("")
+    || `<div class="empty">${H.length ? "条件に合う記録がありません" : "この期間の硬度の記録がありません"}</div>`;
+  const keys = new Set(rows.map(r => r.key));
+  $("#hchart").innerHTML = q && keys.size === 1 ? chart(H.filter(r => keys.has(r.key))) : "";
+}
+function chart(rows) {
+  const p = rows.filter(r => num(r.avg) != null).sort((a, b) => a.lot - b.lot).map(r => ({ l: r.lot, v: num(r.avg), j: r.judge }));
+  if (p.length < 2) return "";
+  const s = SPEC[rows[0].spec], vs = p.map(x => x.v).concat(s || []); let lo = Math.min(...vs), hi = Math.max(...vs); const pad = (hi - lo) * .1 || 1; lo -= pad; hi += pad;
+  const W = 360, HH = 170, L = 36, x = i => L + (W - L - 12) * i / (p.length - 1), y = v => 10 + (HH - 36) * (1 - (v - lo) / (hi - lo));
+  return `<div class="chart"><b>${esc(rows[0].key)} の硬度（平均）</b><svg viewBox="0 0 ${W} ${HH}" role="img" aria-label="硬度の推移">` +
+    (s ? `<rect x="${L}" y="${y(s[1])}" width="${W - L - 12}" height="${y(s[0]) - y(s[1])}" fill="var(--ok)"/><text x="${L - 4}" y="${y(s[1]) + 4}" text-anchor="end">${s[1]}</text><text x="${L - 4}" y="${y(s[0]) + 4}" text-anchor="end">${s[0]}</text>` : "") +
+    `<polyline fill="none" stroke="var(--link)" stroke-width="2" points="${p.map((a, i) => x(i) + "," + y(a.v)).join(" ")}"/>` +
+    p.map((a, i) => `<circle cx="${x(i)}" cy="${y(a.v)}" r="4" fill="${a.j === "NG" ? "var(--ngc)" : "var(--link)"}"/>`).join("") +
+    `<text x="${L}" y="${HH - 6}">${lotLabel(p[0].l)}</text><text x="${W - 12}" y="${HH - 6}" text-anchor="end">${lotLabel(p[p.length - 1].l)}</text></svg><span class="mute">緑の帯は規格の範囲</span></div>`;
+}
+
+// ---------- 成分 ----------
+function cmpTp(a, b) { if (a.kind !== b.kind) return a.kind === "注湯" ? -1 : 1; const p = String(a.tp).split("-").map(Number), q = String(b.tp).split("-").map(Number); return (p[0] - q[0]) || ((p[1] || 0) - (q[1] || 0)); }
+function renderComp() {
+  const all = D.comp.filter(r => r.judge !== DUP), rows = all.filter(r => (!kind || r.kind === kind) && (!cng || isOut(r.judge)));
+  const ls = [...new Set(rows.map(r => r.lot))].sort((a, b) => b - a);
+  $("#clist").innerHTML = ls.map(l => { const a = byLot(rows, l).sort(cmpTp), n = a.filter(r => r.judge === "NG").length, cs = charges(byLot(D.chuto, l));
+    return `<h2 class="lot">${lotLabel(l)}<small>${a.length}件${n ? `　<span class="bad">NG ${n}</span>` : ""}</small></h2><div class="list">` + a.map(r => { const g = r.kind === "注湯" ? cs.find(c => c.tp === r.tp) : null;
+      return `<details class="item"><summary><div class="top"><div><b>${esc(r.kind)} ${esc(r.tp)}</b> ${mat(r.mat)} <span class="mute">${esc(r.time)}</span></div>${badge(r.judge)}</div>${elVals(r, ["C", "Si", "Mn", "S"])}</summary>
+      <div class="more">${elVals(r, ["P", "Cu", "Cr", "Sn", "CE"])}${r.ng ? `<div class="bad">規格外：${esc(r.ng)}</div>` : ""}${r.att ? `<div>注意：${esc(r.att)}</div>` : ""}${g ? `<div>流した品番：${partText(g.parts)}</div>${g.lo != null ? `<div>受湯温度：${g.lo}〜${g.hi}℃</div>` : ""}` : ""}${r.memo ? `<div>メモ：${esc(r.memo)}</div>` : ""}</div></details>`; }).join("") + "</div>"; }).join("")
+    || `<div class="empty">${all.length ? "条件に合う記録がありません" : "この期間の成分の記録がありません"}</div>`;
+}
+
+// ---------- 変化点：日ごと ----------
+function renderDays() {
+  $("#days").innerHTML = lots.length ? `<div class="list">` + lots.map(l => {
+    const z = byLot(D.zokei, l), y = byLot(D.yokai, l), c = byLot(D.chuto, l), ij = byLot(D.ijou, l), cp = byLot(D.comp, l).filter(r => r.judge !== DUP), h = byLot(H, l), f = [];
+    const add = (n, cls, t) => { if (n) f.push(`<span class="b ${cls}">${t} ${n}</span>`); };
+    add(ij.length, "b-NG", "異常"); add(cp.filter(r => r.judge === "NG").length, "b-NG", "成分NG"); add(h.filter(r => r.judge === "NG").length, "b-NG", "硬度NG");
+    add(tempNg(c), "b-att", "温度外れ"); add(y.filter(r => r.j && r.j !== "OK" && r.j !== "○").length, "b-att", "溶解 判定外"); add(z.filter(r => r.mat && r.mat !== "FC250").length, "b-x", "FC250以外");
+    return `<button type="button" class="item" data-lot="${l}"><div class="top"><b>${lotLabel(l)}</b><span class="mute" aria-hidden="true">›</span></div>${f.length ? `<div class="flags">${f.join("")}</div>` : `<div class="mute">変化点の候補なし</div>`}
+      <div class="mute">造型 ${new Set(z.map(r => r.part)).size}品番・溶解 ${y.length}・注湯 ${charges(c).length}チャージ・成分 ${cp.length}・硬度 ${h.length}</div></button>`; }).join("") + "</div>"
+    : `<div class="empty">この期間の記録がありません</div>`;
+}
+// ---------- 変化点：1日の流れ ----------
+function renderDay(l) {
+  const z = byLot(D.zokei, l), y = byLot(D.yokai, l), c = byLot(D.chuto, l), ij = byLot(D.ijou, l), cp = byLot(D.comp, l).filter(r => r.judge !== DUP), h = byLot(H, l), ev = [], used = new Set();
+  setCut(c);
+  const tp = (k, t) => cp.filter(r => r.kind === k && r.tp === t).map(r => { used.add(r); return `<div class="top">${elVals(r, ["C", "Si", "S"])}${badge(r.judge)}</div>`; }).join("");
+  z.forEach(r => { const hs = h.filter(x => x.key === pkey(r.part)); hs.forEach(x => used.add(x));
+    ev.push([r.start, "造型", `<div class="top"><b>${esc(r.part)}</b>${mat(r.mat)}</div><div class="mute">${esc(r.name)}　〜${esc(r.end)}　${esc(r.qty)}個　添加材 ${esc(r.add || "なし")}</div>` + hs.map(x => `<div class="top"><span>硬度 <b class="${x.judge === "NG" ? "bad" : ""}">${fx(x.avg, 1)}</b></span>${badge(x.judge)}</div>`).join("")]); });
+  y.forEach(r => ev.push([r.tap || r.start, "溶解", `<div class="top"><b>溶炉 No.${esc(r.ch)}</b>${mat(r.mat)}</div><div class="mute">出湯 ${esc(r.temp || "—")}℃　日報判定 ${esc(r.j || "—")}</div>${r.ng ? `<div class="bad">規格外：${esc(r.ng)}</div>` : ""}${tp("溶解", String(r.ch))}`]));
+  charges(c).forEach(g => ev.push([g.t1, "注湯", `<div class="top"><b>${esc(g.m)} チャージ ${esc(g.ch)}</b>${mat(g.mat)}</div><div class="mute">〜${esc(g.t2)}　${partText(g.parts)}</div>${g.lo != null ? `<div>受湯 ${g.lo}〜${g.hi}℃ ${g.ng ? `<span class="b b-att">外れ ${g.ng}</span>` : ""}</div>` : ""}${tp("注湯", g.tp)}`]));
+  byLot(D.chill, l).forEach(r => ev.push([r.t, "チル", `チル深さ <b>${esc(r.d)}</b> mm`]));
+  ij.forEach(r => ev.push([r.st, "異常", `<b>${esc(r.proc)}：${esc(r.what)}</b>${r.fix ? `<div>処置：${esc(r.fix)}</div>` : ""}<div class="mute">〜${esc(r.et)}</div>`]));
+  // 日報のチャージに結び付かない成分も落とさず出す
+  cp.filter(r => !used.has(r)).forEach(r => ev.push([r.time, r.kind === "溶解" ? "溶解" : "注湯", `<div class="top"><b>成分 ${esc(r.tp)}</b>${mat(r.mat)}</div><div class="top">${elVals(r, ["C", "Si", "S"])}${badge(r.judge)}</div>`]));
+  const rest = h.filter(x => !used.has(x));
+  ev.sort((a, b) => tkey(a[0]) - tkey(b[0]));
+  $("#day").innerHTML = `<h2 class="lot">${lotLabel(l)} の流れ</h2>` +
+    (rest.length ? `<div class="list" style="margin-bottom:10px">${rest.map(x => `<div class="item"><div class="top"><div>硬度 <b>${esc(x.part)}</b> ${fx(x.avg, 1)}</div>${badge(x.judge)}</div><div class="mute">造型日報の品番と結び付かない記録</div></div>`).join("")}</div>` : "") +
+    (ev.length ? `<div class="list">${ev.map(e => `<div class="item ev${e[1] === "異常" ? " alert" : ""}"><div><time>${esc(e[0] || "—")}</time><div class="proc p-${e[1]}">${e[1]}</div></div><div>${e[2]}</div></div>`).join("")}</div>` : `<div class="empty">この日の記録がありません</div>`);
+}
+
+// ---------- シートの切り替え（スマホの「戻る」でも戻れるよう、URL の # で管理） ----------
+function route() {
+  const m = /^#day=(\d{6})$/.exec(location.hash), t = m ? "day" : ["hard", "comp", "change"].includes(location.hash.slice(1)) ? location.hash.slice(1) : get(TAB_KEY) || "hard";
+  return { t, lot: m ? Number(m[1]) : 0 };
+}
+function render() {
+  const r = route(), main = r.t === "day" ? "change" : r.t;
+  ["hard", "comp", "change", "day"].forEach(k => { $("#s-" + k).hidden = k !== r.t; });
+  document.querySelectorAll("nav button").forEach(b => { if (b.dataset.t === main) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  set(TAB_KEY, main);
+  if (!D) return;
+  CUT = 390;
+  if (r.t === "hard") renderHard(); else if (r.t === "comp") renderComp(); else if (r.t === "change") renderDays(); else renderDay(r.lot);
+}
+let listY = 0;
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, route().t === "change" ? listY : 0); });
+document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { listY = 0; location.hash = b.dataset.t; } });
+$("#days").addEventListener("click", e => { const b = e.target.closest("[data-lot]"); if (b) { listY = window.scrollY; location.hash = "day=" + b.dataset.lot; } });
+$("#back").addEventListener("click", () => { location.hash = "change"; });
+$("#hq").addEventListener("input", () => { if (D) renderHard(); });
+const toggle = (b, v) => b.setAttribute("aria-pressed", String(v));
+$("#hng").addEventListener("click", e => { hng = !hng; toggle(e.target, hng); if (D) renderHard(); });
+$("#cf").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "cng") { cng = !cng; toggle(b, cng); } else { kind = b.dataset.k; document.querySelectorAll("#cf [data-k]").forEach(x => toggle(x, x === b)); }
+  if (D) renderComp(); });
+$("#period").addEventListener("change", () => { const d = $("#period").value === "date"; $("#date").hidden = !d; if (!d || $("#date").value) load(); });
+$("#date").addEventListener("change", () => { if ($("#date").value) load(); });
+$("#reload").addEventListener("click", () => { if ($("#period").value !== "date" || $("#date").value) load(); });
+
+// ---------- 合言葉 ----------
+function gate(msg) { $("#gate").hidden = false; $("#gateMsg").textContent = msg || ""; $("#sync").textContent = "合言葉を入力してください"; }
+$("#gateForm").addEventListener("submit", async e => {
+  e.preventDefault(); const p = $("#passIn").value.trim(); if (!p) return;
+  $("#gateMsg").textContent = "確認中…"; pass = p;
+  try {
+    const j = await (await fetch(CFG.syncUrl + "?" + new URLSearchParams({ action: "ping", pass: p }), { cache: "no-store" })).json();
+    if (!j.ok) { $("#gateMsg").textContent = j.error || "合言葉が違います"; return; }
+    set(PASS_KEY, p); $("#passIn").value = ""; $("#gate").hidden = true; load();
+  } catch (err) { $("#gateMsg").textContent = "接続できませんでした。電波を確認してください"; }
+});
+render();
+pass = get(PASS_KEY) || "";
+if (!CFG.syncUrl) $("#sync").textContent = "接続先が設定されていません"; else if (pass) load(); else gate("");
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
